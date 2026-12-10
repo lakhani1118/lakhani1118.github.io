@@ -39,12 +39,21 @@
 		window.gtag = function () { dataLayer.push(arguments); };
 		try {
 			var p = new URLSearchParams(location.search), msg = '';
-			if (p.has('notrack')) { localStorage.setItem(key, '1'); msg = 'Analytics off for this browser. Visit ?track to turn it back on.'; }
-			else if (p.has('track')) { localStorage.removeItem(key); msg = 'Analytics on for this browser.'; }
+			if (p.has('notrack')) { localStorage.setItem(key, '1'); msg = 'Tracking off'; }
+			else if (p.has('track')) { localStorage.removeItem(key); msg = 'Tracking on'; }
 			if (msg) {
 				p.delete('notrack'); p.delete('track');
 				history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
-				alert(msg);
+				// A brief confirmation that floats over the page, then fades
+				document.addEventListener('DOMContentLoaded', function () {
+					var n = document.createElement('p');
+					n.className = 'toast';
+					n.setAttribute('role', 'status');
+					n.textContent = msg;
+					document.body.appendChild(n);
+					setTimeout(function () { n.classList.add('is-gone'); }, 2000);
+					setTimeout(function () { n.remove(); }, 2600);
+				});
 			}
 			off = localStorage.getItem(key) === '1';
 		} catch (e) {}
@@ -103,7 +112,7 @@
 				<p class="role">Senior Forward Deployed Scientist at <a href="https://www.albertinvent.com" target="_blank" rel="noopener">Albert Invent</a></p>
 				<p class="hero-tagline">I spent my PhD reconstructing ancient oceans using geochemistry and statistical methods&nbsp;&ndash; now I help R&amp;D scientists move their lab workflows onto software that fits how they actually work.</p>
 				<div class="hero-actions">
-					<a href="files/Lakhani_CV.pdf" class="btn btn-primary" target="_blank" rel="noopener"><svg class="icon" width="0.75em" height="1em" aria-hidden="true"><use href="#i-file-alt"/></svg> View CV (PDF)</a>
+					<a href="files/Lakhani_CV.pdf" class="btn btn-primary" target="_blank" rel="noopener" title="PDF"><svg class="icon" width="0.75em" height="1em" aria-hidden="true"><use href="#i-file-alt"/></svg> CV</a>
 					<a href="#experience" class="btn btn-ghost"><svg class="icon" width="0.875em" height="1em" aria-hidden="true"><use href="#i-arrow-down"/></svg> Experience</a>
 				</div>
 				<div class="hero-contacts">
@@ -206,7 +215,7 @@
 						<span class="status">Draft</span>
 						<h3>Later thesis work</h3>
 					</header>
-					<p class="draft-note">Placeholder &mdash; to be filled in with a summary of the later parts of the thesis.</p>
+					<p class="draft-note">Placeholder: to be filled in with a summary of the later parts of the thesis.</p>
 				</article>
 
 			</div>
@@ -231,67 +240,67 @@
 			</div>
 			<div class="beyond-grid">
 				<!-- To add a photo: copy one <a class="beyond-photo"> tile below, then change the image, caption, and Instagram post link. Tiles are ordered newest first. Resize each new photo to about 800px on its short side (aim for under ~200 KB) and set the img width/height to the resized size. -->
-				<a class="beyond-photo reveal" href="https://www.instagram.com/p/DcVKm9ilOPY/" target="_blank" rel="noopener">
+				<a class="beyond-photo reveal" title="View on Instagram" href="https://www.instagram.com/p/DcVKm9ilOPY/" target="_blank" rel="noopener">
 					<img src="images/Huckleberry Scones.jpg" width="800" height="1422" loading="lazy" decoding="async" alt="Huckleberry scones baked in a cast-iron scone pan" />
 					<span class="photo-caption">
 						<strong aria-hidden="true">Huckleberry Scones</strong>
-						<span>View on Instagram <span aria-hidden="true">&rarr;</span></span>
+						<svg class="icon" width="0.875em" height="1em" aria-hidden="true"><use href="#i-instagram"/></svg>
 					</span>
 				</a>
-				<a class="beyond-photo reveal" href="https://www.instagram.com/p/DbPCyTEP66U/" target="_blank" rel="noopener">
+				<a class="beyond-photo reveal" title="View on Instagram" href="https://www.instagram.com/p/DbPCyTEP66U/" target="_blank" rel="noopener">
 					<img src="images/Tortilla chips.jpg" width="800" height="1422" loading="lazy" decoding="async" alt="Fried tortilla chips in a bowl with salsa and salt" style="object-position: 50% 60%;" />
 					<span class="photo-caption">
 						<strong aria-hidden="true">Tortilla Chips</strong>
-						<span>View on Instagram <span aria-hidden="true">&rarr;</span></span>
+						<svg class="icon" width="0.875em" height="1em" aria-hidden="true"><use href="#i-instagram"/></svg>
 					</span>
 				</a>
-				<a class="beyond-photo reveal" href="https://www.instagram.com/p/DVhkiN4GhvE/" target="_blank" rel="noopener">
+				<a class="beyond-photo reveal" title="View on Instagram" href="https://www.instagram.com/p/DVhkiN4GhvE/" target="_blank" rel="noopener">
 					<img src="images/Dumplings.jpg" width="800" height="1067" loading="lazy" decoding="async" alt="A bowl of homemade dumplings" style="object-position: 50% 78%;" />
 					<span class="photo-caption">
 						<strong aria-hidden="true">Dumplings</strong>
-						<span>View on Instagram <span aria-hidden="true">&rarr;</span></span>
+						<svg class="icon" width="0.875em" height="1em" aria-hidden="true"><use href="#i-instagram"/></svg>
 					</span>
 				</a>
-				<a class="beyond-photo reveal" href="https://www.instagram.com/p/CfIK7XEOhu4/" target="_blank" rel="noopener">
+				<a class="beyond-photo reveal" title="View on Instagram" href="https://www.instagram.com/p/CfIK7XEOhu4/" target="_blank" rel="noopener">
 					<img src="images/Blueberry plant.jpg" width="800" height="1067" loading="lazy" decoding="async" alt="A ripening blueberry on a potted blueberry plant" style="object-position: 50% 14%;" />
 					<span class="photo-caption">
 						<strong aria-hidden="true">Blueberry Plant</strong>
-						<span>View on Instagram <span aria-hidden="true">&rarr;</span></span>
+						<svg class="icon" width="0.875em" height="1em" aria-hidden="true"><use href="#i-instagram"/></svg>
 					</span>
 				</a>
-				<a class="beyond-photo reveal" href="https://www.instagram.com/p/CcYwo87uSkr/" target="_blank" rel="noopener">
+				<a class="beyond-photo reveal" title="View on Instagram" href="https://www.instagram.com/p/CcYwo87uSkr/" target="_blank" rel="noopener">
 					<img src="images/Deep Dish Pizza Muffins.jpg" width="800" height="1000" loading="lazy" decoding="async" alt="Deep dish pizza muffins topped with parmesan and herbs" style="object-position: 50% 75%;" />
 					<span class="photo-caption">
 						<strong aria-hidden="true">Deep Dish Pizza Muffins</strong>
-						<span>View on Instagram <span aria-hidden="true">&rarr;</span></span>
+						<svg class="icon" width="0.875em" height="1em" aria-hidden="true"><use href="#i-instagram"/></svg>
 					</span>
 				</a>
-				<a class="beyond-photo reveal" href="https://www.instagram.com/p/CWB4jPspBcl/" target="_blank" rel="noopener">
+				<a class="beyond-photo reveal" title="View on Instagram" href="https://www.instagram.com/p/CWB4jPspBcl/" target="_blank" rel="noopener">
 					<img src="images/Aebleskiver.jpg" width="800" height="1000" loading="lazy" decoding="async" alt="&AElig;bleskiver dusted with powdered sugar" />
 					<span class="photo-caption">
 						<strong aria-hidden="true">&AElig;bleskiver</strong>
-						<span>View on Instagram <span aria-hidden="true">&rarr;</span></span>
+						<svg class="icon" width="0.875em" height="1em" aria-hidden="true"><use href="#i-instagram"/></svg>
 					</span>
 				</a>
-				<a class="beyond-photo reveal" href="https://www.instagram.com/p/CABv86lHpkf/" target="_blank" rel="noopener">
+				<a class="beyond-photo reveal" title="View on Instagram" href="https://www.instagram.com/p/CABv86lHpkf/" target="_blank" rel="noopener">
 					<img src="images/Biscuits.jpg" width="800" height="1067" loading="lazy" decoding="async" alt="A flaky, golden homemade biscuit on a baking sheet" style="object-position: 50% 20%;" />
 					<span class="photo-caption">
 						<strong aria-hidden="true">Biscuits</strong>
-						<span>View on Instagram <span aria-hidden="true">&rarr;</span></span>
+						<svg class="icon" width="0.875em" height="1em" aria-hidden="true"><use href="#i-instagram"/></svg>
 					</span>
 				</a>
-				<a class="beyond-photo reveal" href="https://www.instagram.com/p/B9qQ2VCHKqn/" target="_blank" rel="noopener">
+				<a class="beyond-photo reveal" title="View on Instagram" href="https://www.instagram.com/p/B9qQ2VCHKqn/" target="_blank" rel="noopener">
 					<img src="images/Macarons.jpg" width="800" height="1007" loading="lazy" decoding="async" alt="A stack of macarons on a slate board" style="object-position: 50% 5%;" />
 					<span class="photo-caption">
 						<strong aria-hidden="true">Macarons</strong>
-						<span>View on Instagram <span aria-hidden="true">&rarr;</span></span>
+						<svg class="icon" width="0.875em" height="1em" aria-hidden="true"><use href="#i-instagram"/></svg>
 					</span>
 				</a>
-				<a class="beyond-photo reveal" href="https://www.instagram.com/p/B8UHZUkH-cN/" target="_blank" rel="noopener">
+				<a class="beyond-photo reveal" title="View on Instagram" href="https://www.instagram.com/p/B8UHZUkH-cN/" target="_blank" rel="noopener">
 					<img src="images/Mocha Truffle Cheesecake.jpg" width="800" height="1067" loading="lazy" decoding="async" alt="Mocha truffle cheesecake dusted with cocoa" style="object-position: 50% 100%;" />
 					<span class="photo-caption">
 						<strong aria-hidden="true">Mocha Truffle Cheesecake</strong>
-						<span>View on Instagram <span aria-hidden="true">&rarr;</span></span>
+						<svg class="icon" width="0.875em" height="1em" aria-hidden="true"><use href="#i-instagram"/></svg>
 					</span>
 				</a>
 			</div>

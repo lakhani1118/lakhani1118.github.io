@@ -227,17 +227,14 @@
     food: document.getElementById('timer-food'),
     note: document.getElementById('timer-note'),
     clock: document.getElementById('timer-clock'),
+    notify: document.getElementById('timer-notify'),
     go: document.getElementById('timer-go'),
     close: document.getElementById('timer-close'),
-    msg: document.getElementById('timer-msg'),
-    msgText: document.getElementById('timer-msg-text'),
-    act: document.getElementById('timer-act'),
     status: document.getElementById('timer-status'),
     main: document.getElementById('main')
   };
   var baseTitle = document.title;
   var tick = null, wakeLock = null, audio = null, alarm = null;
-  var msgTimer = null, msgAction = null, askNotify = false;
 
   function save() { if (t) store.set('pasteurTimer', JSON.stringify(t)); else store.del('pasteurTimer'); }
 
@@ -252,25 +249,6 @@
     document.querySelectorAll('.pick').forEach(function (b) {
       b.setAttribute('aria-pressed', String(!!t && b.dataset.id === t.id));
     });
-  }
-
-  // A line along the bottom of the bar, optionally with one button (Notify me)
-  function showMsg(text, action, ms) {
-    clearTimeout(msgTimer);
-    msgAction = action || null;
-    el.msgText.textContent = text;
-    el.act.hidden = !action;
-    if (action) el.act.textContent = action.label;
-    el.msg.hidden = false;
-    paint();
-    announce(text);
-    msgTimer = setTimeout(hideMsg, ms || 8000);
-  }
-  function hideMsg() {
-    clearTimeout(msgTimer);
-    msgAction = null;
-    el.msg.hidden = true;
-    paint();
   }
 
   function paint() {
@@ -289,14 +267,17 @@
       el.clock.textContent = clock(rem);
       el.bar.style.setProperty('--done', String(t.sec ? 1 - rem / t.sec : 1));
       el.note.textContent = 'Done at ' + timeOfDay(t.endAt);
+      el.notify.hidden = !offerBell;
+      el.notify.classList.toggle('is-off', !canAsk());
       el.go.hidden = true;
       el.close.hidden = false;
       document.title = clock(rem) + ' · ' + t.food;
     } else {
       el.bar.dataset.state = 'done';
       el.clock.textContent = 'Done';
-      el.note.textContent = 'Hold complete · finished ' + timeOfDay(t.doneAt) +
+      el.note.textContent = 'Finished ' + timeOfDay(t.doneAt) +
         (Date.now() - t.doneAt >= 60000 ? ' (' + ago(t.doneAt) + ')' : '');
+      el.notify.hidden = true;
       el.go.hidden = false;
       el.close.hidden = true;
       document.title = 'Done · ' + baseTitle;
@@ -323,7 +304,6 @@
   function start(p) {
     unlockAudio();
     stopAlarm();
-    hideMsg();
     t = { id: p.id, f: p.f, food: p.food, sec: p.sec, state: 'running', startedAt: Date.now(), endAt: Date.now() + p.sec * 1000 };
     setHash(p.id); // the address bar now links to this exact time, ready to share
     save();
@@ -339,7 +319,6 @@
     t.endAt = null;
     save();
     run();
-    hideMsg();
     paint();
     announce('Done. ' + t.food + ' held at ' + tempText(t.f) + ' for ' + durWords(t.sec) + '.');
     if (!live) return; // finished while the page was closed: no alarm on load
@@ -358,7 +337,7 @@
     save();
     run();
     markPicked();
-    hideMsg();
+    paint();
     announce('Timer cleared.');
     // Keyboard focus lands back on the time that was running, not on the page
     var cell = document.getElementById(id);
@@ -367,11 +346,6 @@
 
   el.go.addEventListener('click', clear);
   el.close.addEventListener('click', clear);
-  el.act.addEventListener('click', function () {
-    var a = msgAction;
-    if (a) a.fn();
-    if (t) el.close.focus();
-  });
   // Any touch on the bar silences a ringing alarm
   el.bar.addEventListener('pointerdown', stopAlarm);
 
@@ -497,21 +471,20 @@
     el.bar.classList.remove('is-ringing');
   }
 
-  // Notifications are offered the first time you come back to the page with a
-  // timer running: that's when you've learned you might be elsewhere when it ends.
-  // (Browsers only show the permission prompt after a tap, so it's a button.)
-  function maybeOfferNotify() {
-    if (!askNotify || !t || t.state !== 'running') return;
-    if (!('Notification' in window) || Notification.permission !== 'default') return;
-    askNotify = false;
-    showMsg('Get a notification when the hold ends?', {
-      label: 'Notify me',
-      fn: function () {
-        try { Notification.requestPermission(); } catch (e) {}
-        hideMsg();
-      }
-    }, 15000);
-  }
+  // The bell beside ×: shown while a timer counts, if the browser can still ask
+  // for notification permission. A browser that can't, or was already answered,
+  // never shows one. Answered during this visit, it fades but keeps its place,
+  // so × and the clock never move.
+  function canAsk() { return 'Notification' in window && Notification.permission === 'default'; }
+  var offerBell = canAsk();
+  el.notify.addEventListener('click', function () {
+    var answered = function () {
+      if (!t) return;
+      paint();
+      if (el.notify.classList.contains('is-off')) el.close.focus();
+    };
+    try { Promise.resolve(Notification.requestPermission()).then(answered); } catch (e) {}
+  });
 
   // Keep a phone's screen on while a timer counts, where the browser allows it
   function keepAwake(on) {
@@ -530,15 +503,10 @@
   }
 
   document.addEventListener('visibilitychange', function () {
-    if (!t) return;
-    if (document.visibilityState === 'hidden') {
-      if (t.state === 'running') askNotify = true;
-      return;
-    }
+    if (!t || document.visibilityState === 'hidden') return;
     if (t.state === 'running' && left() <= 0) { finish(true); return; }
     if (t.state === 'running') keepAwake(true);
     paint();
-    maybeOfferNotify();
   });
   window.addEventListener('resize', function () { if (t) paint(); });
 

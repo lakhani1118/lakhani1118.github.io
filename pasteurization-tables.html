@@ -33,12 +33,21 @@
 		window.gtag = function () { dataLayer.push(arguments); };
 		try {
 			var p = new URLSearchParams(location.search), msg = '';
-			if (p.has('notrack')) { localStorage.setItem(key, '1'); msg = 'Analytics off for this browser. Visit ?track to turn it back on.'; }
-			else if (p.has('track')) { localStorage.removeItem(key); msg = 'Analytics on for this browser.'; }
+			if (p.has('notrack')) { localStorage.setItem(key, '1'); msg = 'Tracking off'; }
+			else if (p.has('track')) { localStorage.removeItem(key); msg = 'Tracking on'; }
 			if (msg) {
 				p.delete('notrack'); p.delete('track');
 				history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
-				alert(msg);
+				// A brief confirmation that floats over the page, then fades
+				document.addEventListener('DOMContentLoaded', function () {
+					var n = document.createElement('p');
+					n.className = 'toast';
+					n.setAttribute('role', 'status');
+					n.textContent = msg;
+					document.body.appendChild(n);
+					setTimeout(function () { n.classList.add('is-gone'); }, 2000);
+					setTimeout(function () { n.remove(); }, 2600);
+				});
 			}
 			off = localStorage.getItem(key) === '1';
 		} catch (e) {}
@@ -161,14 +170,13 @@
 		</div>
 		<div class="timer-clock" id="timer-clock" role="timer" aria-label="Time left">0:00</div>
 		<div class="timer-actions">
+			<button type="button" class="timer-notify" id="timer-notify" aria-label="Notify me when done" title="Notify me when done" hidden>
+				<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11.5c1-.8 1.5-2 1.5-3.5v-1.5a4.5 4.5 0 0 1 9 0V8c0 1.5.5 2.7 1.5 3.5z"/><path d="M6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg>
+			</button>
 			<button type="button" class="btn btn-primary" id="timer-go" hidden>Got it</button>
 			<button type="button" class="timer-close" id="timer-close" aria-label="Clear timer">
 				<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
 			</button>
-		</div>
-		<div class="timer-msg" id="timer-msg" hidden>
-			<p id="timer-msg-text"></p>
-			<button type="button" class="btn btn-ghost" id="timer-act" hidden></button>
 		</div>
 		<p class="sr-only" id="timer-status" aria-live="polite"></p>
 	</aside>

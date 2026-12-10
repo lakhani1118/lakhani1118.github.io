@@ -276,7 +276,9 @@
 .timer .btn-primary { box-shadow: none; min-width: 6.5em; justify-content: center; }
 .timer .btn[hidden] { display: none; }
 
-.timer-close {
+/* × clears the timer; the bell asks to notify when the hold ends */
+.timer-close,
+.timer-notify {
   width: 44px;
   height: 44px;
   display: inline-flex;
@@ -288,26 +290,15 @@
   color: var(--on-dark-text);
   cursor: pointer;
 }
-.timer-close[hidden] { display: none; }
-.timer-close:hover { background: rgb(var(--cream-rgb) / 0.1); color: var(--cream); }
-.timer-close svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none; }
-
-/* The one-time "Notify me" offer: a line under the bar with a button */
-.timer-msg {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--on-dark-line);
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--gold-light);
-}
-.timer-msg[hidden] { display: none; }
-.timer-msg p { margin: 0 auto 0 0; }
-.timer-msg .btn { padding: 0.45em 1.3em; }
+.timer-close[hidden],
+.timer-notify[hidden] { display: none; }
+.timer-close:hover,
+.timer-notify:hover { background: rgb(var(--cream-rgb) / 0.1); color: var(--cream); }
+.timer-close svg,
+.timer-notify svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+/* Answered: the bell fades out but keeps its place, so nothing beside it moves */
+.timer-notify { transition: opacity 0.3s ease-out, visibility 0.3s; }
+.timer-notify.is-off { opacity: 0; visibility: hidden; }
 
 /* Done: the whole bar turns Tech Gold, readable from across the kitchen */
 .timer[data-state="done"] { background: var(--gold); color: var(--navy-950); }
@@ -318,8 +309,6 @@
 
 .timer[data-state="done"] .btn-primary { background: var(--navy-900); color: var(--cream); }
 .timer[data-state="done"] .btn-primary:hover { background: var(--navy-700); }
-.timer[data-state="done"] .btn-ghost { background: transparent; border-color: rgb(12 28 52 / 0.45); color: var(--navy-950); }
-.timer[data-state="done"] .btn-ghost:hover { background: rgb(12 28 52 / 0.08); }
 .timer[data-state="done"] :focus-visible { outline-color: var(--navy-950); }
 
 .sr-only {
